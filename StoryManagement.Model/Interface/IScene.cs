@@ -9,5 +9,9 @@ using System.Threading.Tasks;
 namespace StoryManagement.Model.Interface
 {
     public interface IScene : IRepository<Scenes>
-    {}
+    {
+        List<Scenes> GetAll(int pageIndex, int pageSize, int idStory, string search, ref int Total);
+        int DeleteScene(int id);
+        int CreateOrUpdate(Scenes scenes);
+    }
 }

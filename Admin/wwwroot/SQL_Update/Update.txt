@@ -63,4 +63,159 @@ begin
 	where Id =@id
 end
 *********************************************************************
+27/09/2026
+ALTER PROCEDURE [dbo].[Get_Story]
+    @pageIndex int,
+    @pageSize int,
+    @search nvarchar(255),
+    @stt nchar(10),
+    @totalRow int OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ------------------------------------------------
+    CREATE TABLE #Data
+    (
+        Id int,
+        Name NVARCHAR(3000),
+        NumberChapter NVARCHAR(4000),
+        IsRead bit,
+        Source nvarchar(50),
+        TagsName nvarchar(4000),
+        ChapterUploaded nvarchar(4000),
+        ReadChapter nvarchar(1000),
+        ReadOrder smallint
+    );
 
+    --;WITH ChapterStats AS
+    --(
+    --    SELECT 
+    --        c.StoryId,
+    --        pc.Name,
+    --        COUNT(c.Id) AS NumberChapters
+    --    FROM Chapters c
+    --    JOIN Part_Chapter pc 
+    --        ON pc.Id = c.Belong
+    --    GROUP BY c.StoryId, pc.Name
+    --),
+    --ChapterAgg AS
+    --(
+    --    SELECT
+    --        StoryId,
+    --        STRING_AGG(
+    --            Name + N' (' 
+    --            + CAST(NumberChapters AS NVARCHAR(20))
+    --            + N' chương)',
+    --            CHAR(13) + CHAR(10)
+    --        ) AS ChapterUploaded
+    --    FROM ChapterStats
+    --    GROUP BY StoryId
+    --)
+
+    INSERT INTO #Data
+    SELECT 
+        s.Id,
+        s.Name,
+        s.NumberChapter,
+        s.IsRead,
+        s.Source,
+        s.TagsName,
+        null,
+        c.Title AS ReadChapter,
+        s.ReadOrder
+    FROM Story s
+    LEFT JOIN Chapters c 
+        ON c.Id = s.ReadTo
+    --LEFT JOIN ChapterAgg ca
+    --    ON ca.StoryId = s.Id
+    WHERE 
+    (
+        @search IS NULL 
+        OR @search = ''
+        OR s.Name LIKE '%' + @search + '%'
+        OR (
+            s.IsCollection = 1
+            AND EXISTS (
+                SELECT 1
+                FROM Review r
+                WHERE r.IdStory = s.Id
+                    AND CHARINDEX(@search, r.Opening) > 0
+            )
+        )
+    )
+    AND (
+        @stt = 'All' 
+        OR s.IsRead = CASE WHEN @stt = 'Read' THEN 1 ELSE 0 END
+    );
+
+    SET @totalRow = (SELECT COUNT(*) FROM #Data);
+
+    SELECT *
+    FROM #Data
+    ORDER BY Name
+    OFFSET @pageIndex * @pageSize ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    DROP TABLE #Data;
+END
+go
+CREATE TABLE [dbo].[Scene](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdStory] [int] NULL,
+	[Name] [nvarchar](500) NULL,
+	[Position] [nvarchar](500) NULL,
+	[Description] [nvarchar](4000) NULL,
+	[CreateTime] [datetime] NULL,
+	[ModifiedTime] [datetime] NULL,
+ CONSTRAINT [PK_Scene] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+-----------------------------------
+PROCEDURE [dbo].[Delete_Scene]
+	@id int
+as
+begin
+	delete Scene where Id = @id
+end
+--------------------------------
+PROCEDURE [dbo].[CreateOrUpdate_Scene]
+	@Id int,
+	@idStory int,
+	@name nvarchar(500),
+	@position nvarchar(500),
+	@des nvarchar(4000)
+as
+begin
+	if @Id = 0
+	begin
+		insert into Scene 
+		values (@idStory, @name, @position, @des, getdate(), null)
+	end
+	else if @Id > 0
+		Update Scene
+		set Name = @name, Position = @position, Description = @des, ModifiedTime = getdate()
+		where Id = @Id
+end
+--------------------------------
+PROCEDURE [dbo].[Get_Scene]
+    @pageIndex int,
+    @pageSize int,
+	@idStory int,
+    @search nvarchar(255),
+	@totalRow int OUTPUT
+as
+begin
+	SET NOCOUNT ON;
+	set @totalRow = (select COUNT(Id) from Scene
+					where (@idStory = 0 or IdStory = @idStory) and (@search is null or @search = '' or Name like '%' + @search + '%'))
+	select Id, Name, Position
+	from Scene
+	where  (@idStory = 0 or IdStory = @idStory) 
+		and (@search is null or @search = '' or Name like '%' + @search + '%')
+	ORDER BY Id
+    OFFSET @pageIndex ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+end

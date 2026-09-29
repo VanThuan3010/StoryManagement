@@ -12,8 +12,8 @@ namespace StoryManagement.Model.Entity
     {
         public int Id { get; set; }
         public int StoryId { get; set; }
-        public string? Scene { get; set; }
-        public string? Title { get; set; }
+        public string? Name { get; set; }
+        public string? Position { get; set; }
         public string? Description { get; set; }
     }
 }

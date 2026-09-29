@@ -119,9 +119,9 @@ namespace MFTech.Model.Entity
             {
                 entity.ToTable("Scene");
 
-                entity.Property(e => e.Scene);
-                entity.Property(e => e.Title);
-                entity.Property(e => e.Description);
+                entity.Property(e => e.Name).HasMaxLength(500);
+                entity.Property(e => e.Position).HasMaxLength(500);
+                entity.Property(e => e.Description).HasMaxLength(4000);
             });
             modelBuilder.Entity<Seri_Story>(entity =>
             {
