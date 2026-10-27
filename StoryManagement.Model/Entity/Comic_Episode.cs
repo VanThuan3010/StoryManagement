@@ -11,6 +11,7 @@ namespace StoryManagement.Model.Entity
         public int Id { get; set; }
         public int IdComic { get; set; }
         public string? Name { get; set; }
+        public string? Path { get; set; }
         public Int16 Orders { get; set; }
     }
 }

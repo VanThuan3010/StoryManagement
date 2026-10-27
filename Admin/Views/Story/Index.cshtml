@@ -67,6 +67,64 @@
                         <textarea rows="3" class="form-control" name="txtName" id="txtName"></textarea>
                     </div>
                     <div class="form-group mb-3">
+                        <div class="d-flex align-items-center gap-4 flex-wrap">
+                            <!-- Checkbox đã đọc -->
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       id="chkIsRead"
+                                       name="IsRead"
+                                       value="1" />
+                                <label class="form-check-label" for="chkIsRead">
+                                    Đã đọc
+                                </label>
+                            </div>
+                            <!-- Radio Type truyện -->
+                            <div class="d-flex align-items-center gap-3">
+                                <label class="form-label mb-0 required">Type truyện:</label>
+                                <div class="form-check">
+                                    <input type="radio"
+                                           class="form-check-input"
+                                           id="rdType1"
+                                           name="StoryType"
+                                           value="Adult"
+                                           required />
+                                    <label class="form-check-label" for="rdType1">
+                                        Truyện sắc
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input type="radio"
+                                           class="form-check-input"
+                                           id="rdType2"
+                                           name="StoryType"
+                                           value="Normal"
+                                           required />
+                                    <label class="form-check-label" for="rdType2">
+                                        Truyện thường
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input type="radio"
+                                           class="form-check-input"
+                                           id="rdType3"
+                                           name="StoryType"
+                                           value="Rewrite"
+                                           required />
+                                    <label class="form-check-label" for="rdType3">
+                                        Đồng nhân
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-3 d-none" id="divBaseStory">
+                        <label class="form-label required">Tên truyện gốc</label>
+                        <textarea rows="2" class="form-control" name="txtBaseStory" id="txtBaseStory"></textarea>
+                    </div>
+                    <div class="form-group mb-3">
                         <label class="form-label">Chương truyện ✅</label>
                         <textarea rows="6" class="form-control" name="NumberChapter" id="txtNumberChapter"></textarea>
                     </div>
@@ -79,6 +137,7 @@
                             <label class="form-label">Nguồn</label>
                             <select class="form-select" id="sources" name="sources">
                                 <option value="SacHiepVien">SacHiepVien</option>
+                                <option value="Manhwa18">Light Novel Hàn</option>
                                 <option value="SangTacViet">SangTacViet</option>
                                 <option value="Wattpad">Wattpad</option>
                                 <option value="HacDong">HacDong</option>

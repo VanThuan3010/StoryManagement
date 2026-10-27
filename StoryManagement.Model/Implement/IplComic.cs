@@ -24,7 +24,7 @@ namespace StoryManagement.Model.Implement
             _configuration = configuration;
             _cnnString = _configuration.GetConnectionString("DefaultConnection");
         }
-        public List<Comic> GetAll(int pageIndex, int pageSize, string search, ref int Total)
+        public List<Comic> GetComic(int pageIndex, int pageSize, string search, ref int Total)
         {
             List<Comic> List = new List<Comic>();
             var unitOfWork = new UnitOfWorkFactory(_cnnString);
@@ -47,6 +47,51 @@ namespace StoryManagement.Model.Implement
                 return List;
             }
             return List;
+        }
+        public int CreateOrUpdateComic(Comic comic)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@Id", comic.Id);
+                    p.Add("@idstory", comic.IdStory);
+                    p.Add("@author", comic.Author);
+                    p.Add("@name", comic.Name);
+
+                    list = u.ProcedureExecute("CreateOrUpdate_Comic", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
+        }
+        public int DeleteComic(int id)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@id", id);
+
+                    list = u.ProcedureExecute("Delete_Comic", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
         }
         public List<Story> SearchStory(string search)
         {

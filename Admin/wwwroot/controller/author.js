@@ -14,7 +14,7 @@
             });
         },
         action: function () {
-            $("#btnAddStoryRow").click(function () {
+            $("#btnAddStoryRow").on('click', function () {
                 let row = `
                 <tr>
                     <td style="width: 100%">
@@ -101,6 +101,16 @@
                         <span data-id="${id}" class="story-name line-clamp-1" title="${name}">${name}</span>
                         <button type="button" class="btn btn-sm btn-outline-danger btn-clear-story">×</button>
                     </div>
+                `);
+            });
+            $(document).on("click", ".btn-clear-story", function () {
+                let wrapper = $(this).closest(".story-search-wrapper");
+                let inputContainer = wrapper.find(".search-input-container");
+
+                inputContainer.html(`
+                    <input type="text"
+                           class="form-control story-search-input"
+                           placeholder="Tìm truyện...">
                 `);
             });
             $('#btnSearch').on('click', function () {

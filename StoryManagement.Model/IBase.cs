@@ -15,8 +15,6 @@ namespace StoryManagement.Model
         IChapterPatch chapterPatchRespository { get; }
         IChapters chapterRespository { get; }
         IComic comicRespository { get; }
-        IComic_Episode comicEpisodeRespository { get; }
-        IComic_Images comicImagesRespository { get; }
         IMy_Compose my_ComposeRepository { get; }
         IPart_Chapter part_ChapterRespository { get; }
         IReviews reviewRespository { get; }

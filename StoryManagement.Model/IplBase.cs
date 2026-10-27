@@ -19,8 +19,6 @@ namespace StoryManagement.Model
         private IChapterPatch _chapterPatchRespository;
         private IChapters _chapterRespository;
         private IComic _comicRespository;
-        private IComic_Episode _comicEpisodeRespository;
-        private IComic_Images _comicImagesRespository;
         private IMy_Compose _myComposeRespository;
         private IPart_Chapter _partRespository ;
         private IReviews _reviewRespository;
@@ -66,20 +64,6 @@ namespace StoryManagement.Model
             get
             {
                 return _comicRespository ?? (_comicRespository = new IplComic(_dbContext, _Configuration));
-            }
-        }
-        public IComic_Episode comicEpisodeRespository
-        {
-            get
-            {
-                return _comicEpisodeRespository ?? (_comicEpisodeRespository = new IplComic_Episode(_dbContext, _Configuration));
-            }
-        }
-        public IComic_Images comicImagesRespository
-        {
-            get
-            {
-                return _comicImagesRespository ?? (_comicImagesRespository = new IplComic_Images(_dbContext, _Configuration));
             }
         }
         public IMy_Compose my_ComposeRepository

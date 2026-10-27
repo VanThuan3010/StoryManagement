@@ -1,5 +1,46 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@if (ViewBag.CheckStatus == true)
+{
+    <div class="alert alert-success">
+        @ViewBag.CheckMessage
+    </div>
 }
+else
+{
+    <div class="alert alert-danger">
+        @ViewBag.CheckMessage
+    </div>
+}
+
+<div class="card mt-3">
+    <div class="card-header">
+        <strong>Translate TXT File</strong>
+    </div>
+
+    <div class="card-body">
+        <div class="mb-3">
+            <label for="outputFileName" class="form-label">
+                Output filename (optional)
+            </label>
+            <input type="text"
+                    id="outputFileName"
+                    class="form-control"
+                    placeholder="Leave blank to use original filename" />
+        </div>
+
+        <div class="mb-3">
+            <label for="txtFile" class="form-label">
+                Select TXT file
+            </label>
+            <input type="file"
+                    id="txtFile"
+                    class="form-control"
+                    accept=".txt,text/plain"
+                   @(ViewBag.CheckStatus == true ? "" : "disabled") />
+        </div>
+        <button type="button"
+                id="btnSubmit"
+                class="btn btn-primary" @(ViewBag.CheckStatus == true ? "" : "disabled")>
+            Translate
+        </button>
+    </div>
+</div>

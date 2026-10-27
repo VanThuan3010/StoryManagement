@@ -11,7 +11,9 @@
                 $('#txtTagName').val('');
                 $("#tblAuthors tbody").empty();
                 $('#txtReadOrder').val("");
+                $('input[name="StoryType"][value="Adult"]').prop('checked', true);
                 $('#sources').val('SacHiepVien');
+                $('#chkIsRead').prop('checked', false);
                 $('#labelAction').text('Thêm mới truyện');
 
                 $('#modalCreateOrEdit').modal('show');
@@ -146,9 +148,15 @@
             $('#btnSearch').on('click', function () {
                 story.tblStory();
             });
-            $('#btnSubmit').click(function () {
+            $('#btnSubmit').on('click', function () {
                 if ($('#txtName').val().trim() === '') {
                     base.notification('error', 'Tên truyện không được để trống');
+                    return;
+                }
+                let storyType = $('input[name="StoryType"]:checked').val();
+
+                if (!storyType) {
+                    base.notification('error', 'Vui lòng chọn thể loại truyện');
                     return;
                 }
                 if ($('#txtReadOrder').val() && !/^\d+$/.test($('#txtReadOrder').val())) {
@@ -169,7 +177,10 @@
                 datas.append('Name', JSON.stringify($('#txtName').val().split(/\r?\n/).filter(line => line.trim() !== '')));
                 datas.append('NumberChapter', JSON.stringify($('#txtNumberChapter').val().split(/\r?\n/).filter(line => line.trim() !== '')));
                 datas.append('Source', $('#sources').val());
-                datas.append('IsRead', 0);
+                let isRead = $('#chkIsRead').is(':checked') ? 1 : 0;
+                datas.append('IsRead', isRead);
+                datas.append('Type', storyType);
+                datas.append('BaseStory', storyType == "Rewrite" ? $('#txtBaseStory').val() : null);
                 datas.append('TagsName', $('#txtTagName').val());
                 datas.append('ReadOrder', $('#txtReadOrder').val());
                 datas.append('AuthorId', JSON.stringify(authorsData));
@@ -214,7 +225,16 @@
                         }
                     }
                 });
-            })
+            });
+            $('input[name="StoryType"]').on('change', function () {
+                let storyType = $(this).val();
+
+                if (storyType === 'Rewrite') {
+                    $('#divBaseStory').removeClass('d-none');
+                } else {
+                    if (!$('#divBaseStory').hasClass('d-none')) $('#divBaseStory').addClass('d-none');
+                };
+            });
         },
         tblStory: function () {
             var objTable = $("#tblStory");
@@ -254,7 +274,8 @@
                         formatter: function (value) {
                             try {
                                 let arr = JSON.parse(value);
-                                if (Array.isArray(arr) && arr.length > 0) return arr[0]; // chỉ dòng đầu
+                                if (Array.isArray(arr))
+                                    return arr.join("<br>");
                                 return value;
                             } catch (e) {
                                 return value;
@@ -426,6 +447,18 @@
                                 $('#saveIdStory').val(row.id);
                                 $('#txtTagName').val(row.tagsName);
                                 $('#txtReadOrder').val(row.readOrder);
+                                $('#chkIsRead').prop('checked', row.isRead == 1);
+                                $('input[name="StoryType"]')
+                                    .prop('checked', false)
+                                    .filter('[value="' + row.type + '"]')
+                                    .prop('checked', true);
+                                if (row.type == 'Rewrite') {
+                                    $('#divBaseStory').removeClass('d-none');
+                                    $('#txtBaseStory').val(row.baseStory);
+                                } else {
+                                    $('#txtBaseStory').val("");
+                                    if (!$('#divBaseStory').hasClass('d-none')) $('#divBaseStory').addClass('d-none');
+                                }
                                 //$('#txtNumberChapter').val(row.numberChapter);
                                 try {
                                     let names = JSON.parse(row.name);

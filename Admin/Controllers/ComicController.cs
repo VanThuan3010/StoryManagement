@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StoryManagement.Model;
+using StoryManagement.Model.Entity;
 
 namespace Admin.Controllers
 {
@@ -14,33 +15,74 @@ namespace Admin.Controllers
             _env = env;
             _config = config;
         }
-        public IActionResult Index(int idStory)
+        public IActionResult Index()
         {
             return View();
         }
-        public IActionResult Detail(int idEpisode)
+        public IActionResult Episodes(int idComic)
+        {
+            return View();
+        }
+        public IActionResult Images(int idComic, int idEpisode)
         {
             return View();
         }
         public JsonResult GetComic(string search, int offset, int limit)
         {
             int total = 0;
-            var data = _ibase.comicRespository.GetAll(offset, limit, search, ref total);
+            var data = _ibase.comicRespository.GetComic(offset, limit, search, ref total);
             return Json(new { rows = data, total = total });
         }
-        public IActionResult CreateOrUpdateEpisode(int idStory, string des, string order)
+        [HttpPost]
+        public JsonResult CreateOrUpdateComic(Comic comic)
         {
-            return View();
-        }
-        public IActionResult CreateOrUpdateComic(string search)
-        {
-            var data = _ibase.comicRespository.SearchStory(search);
-            var result = data.Select(x => new
+            try
             {
-                id = x.Id,
-                text = x.Name
-            });
-            return Ok(result);
+                _ibase.comicRespository.CreateOrUpdateComic(comic);
+                return new JsonResult(new
+                {
+                    status = true,
+                    message = "Lưu thành công"
+                });
+            }
+            catch (Exception ex)
+            {
+                return new JsonResult(new
+                {
+                    status = false,
+                    message = ex.Message,
+                });
+            }
+        }
+        [HttpPost]
+        public JsonResult DeleteComic(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                {
+                    return new JsonResult(new
+                    {
+                        status = false,
+                        message = "Có lỗi xảy ra"
+                    });
+                }
+                _ibase.comicRespository.DeleteComic(id);
+                return new JsonResult(new
+                {
+                    status = true,
+                    message = "Xóa truyện tranh thành công"
+                });
+            }
+            catch (Exception ex)
+            {
+                return new JsonResult(new
+                {
+                    status = false,
+                    message = ex.Message,
+                });
+            }
+
         }
     }
 }

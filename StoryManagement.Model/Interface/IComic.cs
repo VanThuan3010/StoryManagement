@@ -10,7 +10,9 @@ namespace StoryManagement.Model.Interface
 {
     public interface IComic : IRepository<Comic>
     {
-        List<Comic> GetAll(int pageIndex, int pageSize, string search, ref int Total);
+        List<Comic> GetComic(int pageIndex, int pageSize, string search, ref int Total);
+        int CreateOrUpdateComic(Comic comic);
+        int DeleteComic(int id);
         List<Story> SearchStory(string search);
     }
 }

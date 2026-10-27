@@ -219,3 +219,303 @@ begin
     OFFSET @pageIndex ROWS
     FETCH NEXT @pageSize ROWS ONLY;
 end
+****************************************
+06/10/2026
+CREATE INDEX IX_ComicImage_EpisodeID_ChapterId
+ON Comic_Images (EpisodeId, ChapterId);
+--------------------------------
+create PROCEDURE [dbo].[CreateOrUpdate_Comic]
+	@Id int,
+	@idstory int,
+	@author nvarchar(500),
+	@name nvarchar(500)
+as
+begin
+	if @Id <= 0
+	begin
+		insert into Comic (IdStory, Author, Name, CreateTime)
+		values (@idstory, @author, @name, getdate())
+	end
+	else
+		update Comic
+		set IdStory = @idstory, Author = @author, Name = @name
+		where Id = @Id
+end
+--------------------------------
+create PROCEDURE [dbo].[CreateOrUpdate_ComicEpisode]
+	@Id int,
+	@idComic int,
+	@name nvarchar(1000),
+	@path nvarchar(1000),
+	@order smallint
+as
+begin
+	if @Id <= 0
+	begin
+		insert into Comic_Episode (IdComic, Name, Path, Orders)
+		values (@idComic, @name, @path, @order)
+	end
+	else
+		update Comic_Episode
+		set IdComic = @idComic, Path = @path, Name = @name, Orders = @order
+		where Id = @Id
+end
+--------------------------------
+create PROCEDURE [dbo].[CreateOrUpdate_ComicImages]
+	@Id int,
+	@idEpisode int,
+	@imgList nvarchar(max)
+as
+begin
+	DECLARE @Data TABLE (
+		Id int,
+		Name NVARCHAR(1000),
+		EpisodeOrder smallint,
+		ChapterId bigint,
+		ChapterOrder smallint
+	);
+	INSERT INTO @Data (Id, Name, EpisodeOrder, ChapterId, ChapterOrder)
+	SELECT 
+		JSON_VALUE(Value, '$.Id'),
+		JSON_VALUE(Value, '$.Name'),
+		JSON_VALUE(Value, '$.EpisodeOrder'),
+		JSON_VALUE(Value, '$.ChapterId'),
+		JSON_VALUE(Value, '$.ChapterOrder')
+	FROM OPENJSON(@imgList);
+
+	delete Comic_Images where EpisodeId = @idEpisode and Id not in (select Id from @Data)
+
+	update Comic_Images
+	set Name = d.Name, EpisodeId = @idEpisode, EpisodeOrder = case when d.EpisodeOrder = -1 then c.EpisodeOrder else d.EpisodeOrder end,
+		ChapterId = case when d.ChapterId = -1 then c.ChapterId else d.ChapterId end, 
+		ChapterOrder = case when d.ChapterOrder = -1 then c.ChapterOrder else d.ChapterOrder end
+	from Comic_Images c
+	join @Data d on c.Id = d.Id
+	where d.Id > 0
+
+	insert into Comic_Images (EpisodeId, Name, EpisodeOrder, ChapterId, ChapterOrder)
+	select @idEpisode, d.Name, d.EpisodeOrder, null, null
+	from @Data d
+	where d.Id = 0
+end
+--------------------------------
+ALTER PROCEDURE [dbo].[Get_Comic]
+    @pageIndex int,
+    @pageSize int,
+    @search nvarchar(255),
+	@totalRow int OUTPUT
+as
+begin
+	SET NOCOUNT ON;
+	set @totalRow = (select COUNT(c.Id) from Comic c
+					left join Story s on s.Id =  c.IdStory
+					where @search is null or @search = '' or lower(c.Name) like '%' + @search + '%' or c.Author like '%' + @search + '%')
+	select c.Id, c.Name, s.Name as 'StoryName', c.IdStory, c.Author
+	from Comic c
+	left join Story s on s.Id =  c.IdStory
+	where @search is null 
+		or @search = '' 
+		or lower(c.Name) like '%' + @search + '%'
+		or c.Author like '%' + @search + '%'
+	ORDER BY c.Name
+    OFFSET @pageIndex ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+end
+--------------------------------
+create PROCEDURE [dbo].[Delete_Comic]
+	@id int
+as
+begin
+	DECLARE @Data TABLE (
+		Id int
+	);
+	insert into @Data
+	select Id
+	from Comic_Episode
+	where IdComic = @id
+
+	delete Comic_Images where EpisodeId in (select Id from @Data)
+	delete Comic_Episode where Id in (select Id from @Data)
+	delete Comic where Id = @id
+end
+--------------------------------
+bảng Story: Xóa IsCollection, thêm cột BaseStory nvarchar(1000), Type nvarchar(10)
+--------------------------------
+ALTER PROCEDURE [dbo].[Get_Story]
+    @pageIndex int,
+    @pageSize int,
+    @search nvarchar(255),
+    @stt nchar(10),
+    @totalRow int OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ------------------------------------------------
+    CREATE TABLE #Data
+    (
+        Id int,
+        Name NVARCHAR(3000),
+        NumberChapter NVARCHAR(4000),
+        IsRead bit,
+        Source nvarchar(50),
+        TagsName nvarchar(4000),
+        ChapterUploaded nvarchar(4000),
+        ReadChapter nvarchar(1000),
+        ReadOrder smallint,
+        Type nvarchar(10),
+        BaseStory nvarchar(1000)
+    );
+
+    --;WITH ChapterStats AS
+    --(
+    --    SELECT 
+    --        c.StoryId,
+    --        pc.Name,
+    --        COUNT(c.Id) AS NumberChapters
+    --    FROM Chapters c
+    --    JOIN Part_Chapter pc 
+    --        ON pc.Id = c.Belong
+    --    GROUP BY c.StoryId, pc.Name
+    --),
+    --ChapterAgg AS
+    --(
+    --    SELECT
+    --        StoryId,
+    --        STRING_AGG(
+    --            Name + N' (' 
+    --            + CAST(NumberChapters AS NVARCHAR(20))
+    --            + N' chương)',
+    --            CHAR(13) + CHAR(10)
+    --        ) AS ChapterUploaded
+    --    FROM ChapterStats
+    --    GROUP BY StoryId
+    --)
+
+    INSERT INTO #Data
+    SELECT 
+        s.Id,
+        s.Name,
+        s.NumberChapter,
+        s.IsRead,
+        s.Source,
+        s.TagsName,
+        null,
+        c.Title AS ReadChapter,
+        s.ReadOrder,
+        s.Type,
+        s.BaseStory
+    FROM Story s
+    LEFT JOIN Chapters c 
+        ON c.Id = s.ReadTo
+    --LEFT JOIN ChapterAgg ca
+    --    ON ca.StoryId = s.Id
+    WHERE 
+    (
+        @search IS NULL 
+        OR @search = ''
+        OR s.Name LIKE '%' + @search + '%'
+        or s.NumberChapter LIKE '%' + @search + '%'
+    )
+    AND (
+        @stt = 'All' 
+        OR s.IsRead = CASE WHEN @stt = 'Read' THEN 1 ELSE 0 END
+    );
+
+    SET @totalRow = (SELECT COUNT(*) FROM #Data);
+
+    SELECT *
+    FROM #Data
+    ORDER BY Name
+    OFFSET @pageIndex * @pageSize ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    DROP TABLE #Data;
+END
+--------------------------------
+ALTER PROCEDURE [dbo].[CreateOrUpdate_Story]
+	@Id int,
+	@name nvarchar(2000),
+	@numberChapter nvarchar(1000),
+	@read bit,
+	@tags nvarchar(4000),
+	@authors nvarchar(4000),
+	@source nvarchar(500),
+	@readOrder smallint,
+	@type nvarchar(10),
+	@base nvarchar(1000)
+as
+begin
+	SET NOCOUNT ON;
+	------------------------------------------------
+	declare @idReader int = (select top 1 Id from Story where ReadOrder = @readOrder)
+	if @idReader is not null
+	begin
+		Update Story
+		set ReadOrder = ReadOrder + 1
+		where ReadOrder > @readOrder
+	end
+
+	IF @Id <= 0
+	BEGIN
+		INSERT INTO Story (Name, NumberChapter, IsRead, Source, CreateDate, TagsName, ReadOrder,Type, BaseStory)
+		VALUES (@name, @numberChapter, @read, @source, GETDATE(), @tags, @readOrder, @type, case when @type = 'Rewrite' then @base else null end);
+
+		SET @Id = CAST(SCOPE_IDENTITY() AS INT);
+	END
+	ELSE
+	BEGIN
+		UPDATE Story
+		SET Name = @name,
+			NumberChapter = @numberChapter,
+			IsRead = @read,
+			ModifiedDate = GETDATE(),
+			Source = @source,
+			TagsName = @tags,
+			ReadOrder = @readOrder,
+			Type = @type,
+			BaseStory = case when @type = 'Rewrite' then @base else null end
+		WHERE Id = @Id;
+
+		--UPDATE Comic 
+		--SET Name = @name
+		--WHERE IdStory = @Id;
+	END
+	------------------------------------------------
+	--DECLARE @Data TABLE (
+	--		IdAuthor int
+	--	);
+
+	--INSERT INTO @Data (IdAuthor)
+	--SELECT
+	--	JSON_VALUE(Value, '$.authorId')
+	--FROM OPENJSON(@authors);
+
+
+	--delete Story_Author where IdStory = @id and IdAuthor not in (select distinct IdAuthor from @Data)
+
+	--insert into Story_Author(IdStory, IdAuthor)
+	--select @Id, IdAuthor
+	--from @Data
+	--where IdAuthor not in (select IdAuthor from Story_Author where IdStory = @Id)
+
+	--EXEC ReOrderStory;
+end
+--------------------------------
+create PROCEDURE [dbo].[Get_ComicEpisode]
+    @pageIndex int,
+    @pageSize int,
+	@comicId int,
+	@totalRow int OUTPUT
+as
+begin
+	SET NOCOUNT ON;
+	set @totalRow = (select COUNT(Id) from Comic_Episode where IdComic = @comicId)
+
+	select Name, Path
+	from Comic_Episode
+	where IdComic = @comicId
+	ORDER BY Orders
+    OFFSET @pageIndex ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+end
+--------------------------------

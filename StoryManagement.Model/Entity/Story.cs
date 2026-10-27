@@ -17,6 +17,8 @@ namespace StoryManagement.Model.Entity
         public string? Source {  get; set; }
         public string? TagsName { get; set; }
         public int ReadOrder { get; set; }
+        public string? Type { get; set; }
+        public string? BaseStory { get; set; }
         [NotMapped]
         public string? Review {  get; set; }
         [NotMapped]

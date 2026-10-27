@@ -106,6 +106,8 @@ namespace StoryManagement.Model.Implement
                     p.Add("@authors", authorId);
                     p.Add("@source", storyModel.Source);
                     p.Add("@readOrder", storyModel.ReadOrder);
+                    p.Add("@type", storyModel.Type);
+                    p.Add("@base", storyModel.BaseStory);
 
                     list = u.ProcedureExecute("CreateOrUpdate_Story", p);
                 }

@@ -22,7 +22,6 @@
                 datas.append('Id', $('#txtIdModal').val());
                 datas.append('Name', JSON.stringify($('#txtName').val().split(/\r?\n/).filter(line => line.trim() !== '')));
                 datas.append('Definition', $('#txtDefinition').val());
-                debugger
                 $.ajax({
                     url: '/Tag/CreateOrUpdate',
                     type: 'post',
