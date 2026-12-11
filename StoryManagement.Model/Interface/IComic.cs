@@ -14,5 +14,9 @@ namespace StoryManagement.Model.Interface
         int CreateOrUpdateComic(Comic comic);
         int DeleteComic(int id);
         List<Story> SearchStory(string search);
+        List<Comic_Episode> GetComicEpisodes(int idComic, ref int Total);
+        int CreateOrUpdateComicEpisode(Comic_Episode comic_Episode);
+        int DeleteComicEpisode(int id);
+
     }
 }

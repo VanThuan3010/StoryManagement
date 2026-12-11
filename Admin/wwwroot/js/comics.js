@@ -114,6 +114,7 @@
                 var datas = new FormData();
                 datas.append('Id', $('#txtIdComic').val());
                 datas.append('Name', $('#txtName').val());
+                datas.append('Path', $('#txtPath').val());
                 datas.append('IdStory', $('#txtIdStory').val());
                 datas.append('Author', $('#txtAuthor').val());
                 $.ajax({
@@ -193,6 +194,12 @@
                         }
                     },
                     {
+                        field: "path",
+                        title: "Lưu trên máy",
+                        align: 'left',
+                        valign: 'left'
+                    },
+                    {
                         title: "Chức năng",
                         valign: 'middle',
                         align: 'center',
@@ -244,6 +251,7 @@
                                 $('#txtIdComic').val(row.id);
                                 $('#txtIdStory').val(row.idStory);
                                 $('#txtName').val(row.name);
+                                $('#txtPath').val(row.path);
                                 $('#txtAuthor').val(row.author);
                                 $("#tblStories tbody").empty();
                                 let rowHtml = "";

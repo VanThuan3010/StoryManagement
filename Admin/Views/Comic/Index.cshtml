@@ -3,7 +3,7 @@
 @using StoryManagement.Model.Enum
 
 @{
-    ViewData["Title"] = "Truyện tranh";
+    ViewData["Title"] = "Comic";
 }
 <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
     <div class="breadcrumb-title pe-3">Truyện Tranh</div>
@@ -54,6 +54,10 @@
                 <div class="form-group mb-3">
                     <label class="form-label required">Tên</label>
                     <textarea rows="2" class="form-control" name="txtName" id="txtName"></textarea>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label required">Địa chỉ</label>
+                    <textarea rows="2" class="form-control" name="txtPath" id="txtPath"></textarea>
                 </div>
                 <div class="mb-3">
                     <table class="table table-sm align-middle" id="tblStories">

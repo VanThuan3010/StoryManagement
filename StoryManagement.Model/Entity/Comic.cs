@@ -12,6 +12,7 @@ namespace StoryManagement.Model.Entity
     {
         public int Id { get; set; }
         public int IdStory { get; set; }
+        public string? Path { get; set; }
         public string? Name { get; set; }
         public string? Author { get; set; }
         [NotMapped]

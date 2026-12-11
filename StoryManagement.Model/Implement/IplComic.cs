@@ -59,6 +59,7 @@ namespace StoryManagement.Model.Implement
                     var p = new DynamicParameters();
                     p.Add("@Id", comic.Id);
                     p.Add("@idstory", comic.IdStory);
+                    p.Add("@path", comic.Path);
                     p.Add("@author", comic.Author);
                     p.Add("@name", comic.Name);
 
@@ -111,6 +112,74 @@ namespace StoryManagement.Model.Implement
                 return List;
             }
             return List;
+        }
+        public List<Comic_Episode> GetComicEpisodes(int idComic, ref int Total)
+        {
+            List<Comic_Episode> List = new List<Comic_Episode>();
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            try
+            {
+                using (var u = unitOfWork.Create(false))
+                {
+                    var p = new DynamicParameters();
+
+                    p.Add("@idComic", idComic);
+                    p.Add("@numberEps", Total, DbType.Int32, ParameterDirection.Output);
+                    List = u.GetIEnumerable<Comic_Episode>("Get_ComicEpisode", p).ToList();
+                    Total = p.Get<int>("@totalRow");
+                }
+            }
+            catch (Exception ex)
+            {
+                return List;
+            }
+            return List;
+        }
+        public int CreateOrUpdateComicEpisode(Comic_Episode comic_Episode)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@Id", comic_Episode.Id);
+                    p.Add("@idComic", comic_Episode.IdComic);
+                    p.Add("@name", comic_Episode.Name);
+                    p.Add("@path", comic_Episode.FolderName);
+                    p.Add("@order", comic_Episode.Orders);
+
+                    list = u.ProcedureExecute("CreateOrUpdate_ComicEpisode", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
+        }
+        public int DeleteComicEpisode(int id)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@id", id);
+
+                    list = u.ProcedureExecute("Delete_ComicEpisode", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
         }
     }
 }

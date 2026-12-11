@@ -448,10 +448,14 @@
                                 $('#txtTagName').val(row.tagsName);
                                 $('#txtReadOrder').val(row.readOrder);
                                 $('#chkIsRead').prop('checked', row.isRead == 1);
-                                $('input[name="StoryType"]')
-                                    .prop('checked', false)
-                                    .filter('[value="' + row.type + '"]')
-                                    .prop('checked', true);
+                                if (row.type) {
+                                    $('input[name="StoryType"]')
+                                        .prop('checked', false)
+                                        .filter('[value="' + row.type + '"]')
+                                        .prop('checked', true);
+                                } else {
+                                    $('input[name="StoryType"][value="Adult"]').prop('checked', true);
+                                }
                                 if (row.type == 'Rewrite') {
                                     $('#divBaseStory').removeClass('d-none');
                                     $('#txtBaseStory').val(row.baseStory);

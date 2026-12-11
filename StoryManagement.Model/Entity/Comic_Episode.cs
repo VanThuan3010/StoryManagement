@@ -10,8 +10,31 @@ namespace StoryManagement.Model.Entity
     {
         public int Id { get; set; }
         public int IdComic { get; set; }
+        public string? FolderName { get; set; }
         public string? Name { get; set; }
-        public string? Path { get; set; }
         public Int16 Orders { get; set; }
+    }
+    public class ComicEpisodeViewModel
+    {
+        public int IdComic { get; set; }
+
+        public string ComicPath { get; set; } = "";
+
+        public bool CheckPath { get; set; } = true;
+
+        public string Message { get; set; } = "";
+
+        public List<ComicEpisodeItemViewModel> Episodes { get; set; } = new();
+    }
+
+    public class ComicEpisodeItemViewModel
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public Int16 Orders { get; set; }
+
+        public bool IsSaved { get; set; }
     }
 }

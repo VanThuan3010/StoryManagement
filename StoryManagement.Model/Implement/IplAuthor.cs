@@ -147,7 +147,7 @@ namespace StoryManagement.Model.Implement
 
                     p.Add("@search", search);
                     p.Add("@idSelected", idSelected);
-                    List = u.GetIEnumerable<Story>("Get_SearchStoryForAuthor", p).ToList();
+                    List = u.GetIEnumerable<Story>("Get_SearchStory", p).ToList();
                 }
             }
             catch (Exception ex)

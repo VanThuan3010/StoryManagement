@@ -1,5 +1,69 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
 @{
+    ViewData["Title"] = "Comic Episodes";
+    int idComic = (int)ViewBag.idComic;
+}
+<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+    <div class="breadcrumb-title pe-3">Truyện Tranh</div>
+    <div class="ps-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 p-0">
+                <li class="breadcrumb-item">
+                    <a href="/"><i class="bx bx-home-alt"></i></a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Danh sách tập truyện</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="ms-auto">
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnCreate">Thêm mới</button>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="col-lg-12 table-responsive">
+                    <table class="table table-bordered" id="tblComicEp"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="hidden" name="numberEp" id="numberEp" />
+<div class="modal fade" id="modalCreateOrEdit" tabindex="-1" aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <input type="hidden" name="txtIdComic" id="txtIdComic" value="@idComic" />
+            <input type="hidden" name="txtId" id="txtId" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="labelAction"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" hidden id="txtIdModal" name="Id" />
+                <div class="form-group mb-3">
+                    <label class="form-label">Tên</label>
+                    <input class="form-control" type="text" name="txtName" id="txtName" />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Thư mục</label>
+                    <input class="form-control" type="text" name="txtNameF" id="txtNameF" />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Thứ tự đọc</label>
+                    <input class="form-control" type="number" min="1" name="epOrder" id="epOrder" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSubmit">Lưu</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/comicEp.js?v=@DateTime.UtcNow.ToString()"></script>
 }

@@ -68,6 +68,7 @@ namespace MFTech.Model.Entity
 
                 entity.Property(e => e.IdStory);
                 entity.Property(e => e.Name).HasMaxLength(1000);
+                entity.Property(e => e.Path).HasMaxLength(500);
                 entity.Property(e => e.Author).HasMaxLength(500);
             });
             modelBuilder.Entity<Comic_Episode>(entity =>
@@ -75,8 +76,8 @@ namespace MFTech.Model.Entity
                 entity.ToTable("Comic_Episode");
 
                 entity.Property(e => e.IdComic);
-                entity.Property(e => e.Name).HasMaxLength(1000);
-                entity.Property(e => e.Path).HasMaxLength(1000);
+                entity.Property(e => e.FolderName).HasMaxLength(255);
+                entity.Property(e => e.Name).HasMaxLength(255);
                 entity.Property(e => e.Orders);
             });
             modelBuilder.Entity<Comic_Images>(entity =>
