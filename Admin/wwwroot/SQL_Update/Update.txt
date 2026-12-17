@@ -1,5 +1,6 @@
 ﻿
 Comic_Episode: thay cột Path thành FolderName
+Comic_Images: thay cột Episode_Order thành EpisodeOrder
 Đổi tên sp Get_SearchStoryForAuthor thành Get_SearchStory
 
 ALTER PROCEDURE [dbo].[Get_ComicEpisode]
@@ -43,3 +44,167 @@ begin
 	delete Comic_Episode where Id = @id
 end
 ******************************************
+create PROCEDURE [dbo].[Get_ComicImg_ByEpisode]
+    @idEp int,
+	@path nvarchar(1000) output
+as
+begin
+	SET NOCOUNT ON;
+	
+	declare @pathComic nvarchar(800) = (select Path from Comic where Id = (select top 1 IdComic from Comic_Episode where Id = @idEp))
+	declare @folder nvarchar(100) = (select top 1 FolderName from Comic_Episode where Id = @idEp)
+	set @path = @pathComic + '\' + @folder
+
+	select Id, Name, EpisodeOrder
+	from Comic_Images 
+	where EpisodeId = @idEp
+	order by EpisodeOrder
+end
+******************************************
+CREATE NONCLUSTERED INDEX IX_ComicImg_Episode
+ON Comic_Images (EpisodeId);
+CREATE NONCLUSTERED INDEX IX_ComicImg_Episode
+ON Comic_Images (EpisodeId);
+******************************************
+create PROCEDURE [dbo].[Get_ComicImg_ByChapter]
+	@idChapter bigint
+as
+begin
+	SET NOCOUNT ON;
+	
+	select i.Id, i.Name, i.EpisodeId, i.ChapterOrder
+	from Comic_Images i
+	left join Comic_Episode e on i.EpisodeId = e.Id
+	left join Comic c on c.Id = e.IdComic
+	where i.ChapterId = @idChapter
+	order by ChapterOrder
+
+	--SELECT Id, Name, SortOrder
+ --   FROM
+ --   (
+ --       SELECT Id, Name, ChapterOrder as SortOrder, EpisodeOrder
+ --       FROM Comic_Images
+ --       WHERE ChapterId = @idChapter
+
+ --       UNION
+
+ --       SELECT Id, Name, case when ChapterId = @idChapter then ChapterOrder else null end as SortOrder, EpisodeOrder
+ --       FROM Comic_Images
+ --       WHERE EpisodeId = @idEp
+
+ --   ) AS T
+ --   ORDER BY SortOrder, EpisodeOrder;
+end
+*****************************************
+ALTER PROCEDURE [dbo].[CreateOrUpdate_ComicImages]
+	@idEpisode int,
+	@idChapter bigint,
+	@imgList nvarchar(max)
+as
+begin
+	DECLARE @Data TABLE (
+		Id int,
+		Name NVARCHAR(1000),
+		EpisodeOrder smallint,
+		ChapterId bigint,
+		ChapterOrder smallint
+	);
+	if @idEpisode > 0
+	begin
+		INSERT INTO @Data (Id, Name, EpisodeOrder)
+		SELECT 
+			JSON_VALUE(Value, '$.Id'),
+			JSON_VALUE(Value, '$.Name'),
+			JSON_VALUE(Value, '$.EpisodeOrder')
+		FROM OPENJSON(@imgList);
+
+		delete Comic_Images where EpisodeId = @idEpisode and Id not in (select Id from @Data)
+
+		update Comic_Images
+		set EpisodeOrder = d.EpisodeOrder
+		from Comic_Images c
+		join @Data d on c.Id = d.Id
+		where d.Id > 0
+
+		insert into Comic_Images (EpisodeId, Name, EpisodeOrder)
+		select @idEpisode, d.Name, d.EpisodeOrder
+		from @Data d
+		where d.Id = 0
+	end
+
+	if @idChapter > 0
+	begin
+		INSERT INTO @Data (Id, ChapterOrder)
+		SELECT 
+			JSON_VALUE(Value, '$.Id'),
+			JSON_VALUE(Value, '$.ChapterOrder')
+		FROM OPENJSON(@imgList);
+
+		update Comic_Images
+		set ChapterId = @idChapter, ChapterOrder = d.ChapterOrder
+		from Comic_Images c
+		join @Data d on c.Id = d.Id
+		where d.Id > 0
+	end
+end
+****************************************
+PROCEDURE [dbo].[Delete_ComicImg]
+    @episodeId INT,
+    @imgList NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @Data TABLE (
+            Id INT
+        );
+
+        INSERT INTO @Data (Id)
+        SELECT JSON_VALUE(Value, '$.Id')
+        FROM OPENJSON(@imgList);
+
+        -- Delete images
+        DELETE Comic_Images
+        WHERE EpisodeId = @episodeId
+          AND Id IN (SELECT Id FROM @Data);
+
+        -- Reorder remaining images
+        ;WITH CTE AS
+        (
+            SELECT
+                Id,
+                EpisodeOrder,
+                ROW_NUMBER() OVER (
+                    ORDER BY EpisodeOrder, Id
+                ) AS NewOrder
+            FROM Comic_Images
+            WHERE EpisodeId = @episodeId
+        )
+        UPDATE CTE
+        SET EpisodeOrder = NewOrder;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH
+END
+*****************************************
+create PROCEDURE [dbo].[Get_ComicImgPath]
+    @idEp int
+as
+begin
+	SET NOCOUNT ON;
+	
+	select c.Path + '\' + e.FolderName as 'Path'
+	from Comic_Episode e
+	left join Comic c on c.Id = e.IdComic
+	where e.Id = @idEp
+end
+*****************************************

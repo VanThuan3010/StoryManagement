@@ -181,5 +181,92 @@ namespace StoryManagement.Model.Implement
             }
 
         }
+        public List<Comic_Images> GetComicImg(int idComic, ref string path)
+        {
+            List<Comic_Images> List = new List<Comic_Images>();
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            try
+            {
+                using (var u = unitOfWork.Create(false))
+                {
+                    var p = new DynamicParameters();
+
+                    p.Add("@idEp", idComic);
+                    p.Add("@path", path, DbType.String, ParameterDirection.Output);
+                    List = u.GetIEnumerable<Comic_Images>("Get_ComicImg_ByEpisode", p).ToList();
+                    path = p.Get<string>("@path");
+                }
+            }
+            catch (Exception ex)
+            {
+                return List;
+            }
+            return List;
+        }
+        public int CreateOrUpdateComicImg(Comic_Images comic_Images, string imgList)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@idEpisode", comic_Images.EpisodeId);
+                    p.Add("@idChapter", comic_Images.ChapterId);
+                    p.Add("@imgList", imgList);
+
+                    list = u.ProcedureExecute("CreateOrUpdate_ComicImages", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
+        }
+        public int DeleteComicImg(string idList)
+        {
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            int list = 0;
+            try
+            {
+                using (var u = unitOfWork.Create(true))
+                {
+                    var p = new DynamicParameters();
+                    p.Add("@imgList", idList);
+
+                    list = u.ProcedureExecute("Delete_ComicImg", p);
+                }
+                return list;
+            }
+            catch (Exception ex)
+            {
+                return list;
+            }
+
+        }
+        public Comic_Images GetComicImgPath(int idEpisode)
+        {
+            Comic_Images List = new Comic_Images();
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            try
+            {
+                using (var u = unitOfWork.Create(false))
+                {
+                    var p = new DynamicParameters();
+
+                    p.Add("@idEp", idEpisode);
+
+                    List = u.GetIEnumerable<Comic_Images>("Get_ComicImgPath", p).FirstOrDefault();
+                }
+            }
+            catch (Exception ex)
+            {
+                return List;
+            }
+            return List;
+        }
     }
 }

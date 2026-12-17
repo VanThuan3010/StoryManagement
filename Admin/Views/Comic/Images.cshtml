@@ -1,266 +1,138 @@
 ﻿@{
-    ViewData["Title"] = "Quản lý Upload Ảnh";
+    ViewData["Title"] = "Comic Images";
+
+    var table = ViewBag.table;
 }
-<div class="upload-container">
-    <h1 class="text-center mb-4">
-        <i class="fas fa-images"></i> Quản lý Upload Ảnh
-    </h1>
 
-    <div class="upload-area" id="uploadArea">
-        <div class="upload-icon">
-            <i class="fas fa-cloud-upload-alt"></i>
+<h3>Comic Images</h3>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+else
+{
+    <div class="mb-3 d-flex align-items-center justify-content-between">
+
+        <div>
+            <strong>Total images: @table.Count</strong>
+            <span class="text-muted ms-2" id="selectedCount">
+                (0 selected)
+            </span>
         </div>
-        <h4>Kéo thả ảnh vào đây</h4>
-        <p class="text-muted">hoặc nhấp để chọn ảnh</p>
-        <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btnSave">
+                <i class="fa fa-save"></i> Save
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger btn-sm"
+                    id="btnDelete">
+                <i class="fa fa-trash"></i> Delete
+            </button>
+
+        </div>
+
     </div>
 
-    <div id="imageCount" class="text-center" style="display: none;">
-        <span class="image-count">Đã chọn: <span id="countNumber">0</span> ảnh</span>
-    </div>
+    <div class="comic-layout">
 
-    <div class="image-preview-container" id="previewContainer"></div>
+        <!-- LEFT: IMAGE TABLE -->
+        <div class="comic-table-area">
 
-    <div class="action-buttons" id="actionButtons" style="display: none;">
-        <button class="btn btn-success btn-custom" onclick="saveImages()">
-            <i class="fas fa-save"></i> Lưu thông tin
-        </button>
-        <button class="btn btn-danger btn-custom" onclick="clearAll()">
-            <i class="fas fa-trash"></i> Xóa tất cả
-        </button>
-    </div>
-</div>
+            <table class="table table-bordered table-hover mb-0 comic-table">
 
-<script>
-    let imageFiles = [];
-    let imageCounter = 0;
+                <thead>
+                    <tr>
+                        <th style="width:45px;text-align:center">
+                            <input type="checkbox" id="checkAll" />
+                        </th>
 
-    $(document).ready(function() {
-        // Click to upload
-        $('#uploadArea').on('click', function() {
-            $('#fileInput').click();
-        });
+                        <th>Ảnh</th>
 
-        // File input change
-        $('#fileInput').on('change', function(e) {
-            handleFiles(e.target.files);
-        });
+                        <th style="width:110px">
+                            Thứ tự đọc
+                        </th>
+                    </tr>
+                </thead>
 
-        // Drag and drop
-        $('#uploadArea').on('dragover', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            $(this).addClass('dragover');
-        });
+                <tbody>
 
-        $('#uploadArea').on('dragleave', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            $(this).removeClass('dragover');
-        });
+                    @for (int i = 0; i < table.Count; i++)
+                    {
+                        var item = table[i];
 
-        $('#uploadArea').on('drop', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            $(this).removeClass('dragover');
+                        <tr class="@(item.IsExist ? "" : "missing-file")">
 
-            const files = e.originalEvent.dataTransfer.files;
-            handleFiles(files);
-        });
-    });
+                            <td class="text-center">
+                                <input type="checkbox"
+                                       class="image-checkbox"
+                                       data-index="@i" />
+                            </td>
 
-    function handleFiles(files) {
-        for (let file of files) {
-            if (file.type.startsWith('image/')) {
-                const imageId = 'img_' + imageCounter++;
-                imageFiles.push({
-                    id: imageId,
-                    file: file,
-                    order: imageFiles.length + 1
-                });
+                            <td>
+                                @if (item.IsExist)
+                                {
+                                    <a href="javascript:void(0)"
+                                       class="image-link"
+                                       data-file="@item.Name">
+                                        @item.Name
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="image-disabled"
+                                          title="Image does not exist on disk">
+                                        @item.Name (Missing)
+                                    </span>
+                                }
+                                <input type="hidden"
+                                       class="image-name"
+                                       value="@item.Name" />
+                            </td>
 
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    addImagePreview(imageId, e.target.result, file.name);
-                };
-                reader.readAsDataURL(file);
-            }
-        }
+                            <td>
+                                <input type="number"
+                                       class="form-control form-control-sm order-input"
+                                       value="@(item.EpisodeOrder == 0 ? null : item.EpisodeOrder)" />
 
-        updateUI();
-    }
+                                <input type="hidden"
+                                       class="image-id"
+                                       value="@item.Id" />
+                            </td>
 
-    function addImagePreview(id, src, name) {
-        const imageIndex = imageFiles.findIndex(img => img.id === id);
-        const orderValue = imageFiles[imageIndex].order;
+                        </tr>
+                    }
 
-        const card = `
-            <div class="image-card" id="${id}" data-index="${imageIndex}">
-                <button class="remove-btn" onclick="removeImage('${id}')">
-                    <i class="fas fa-times"></i>
-                </button>
-                <div class="image-wrapper">
-                    <img src="${src}" alt="${name}">
-                </div>
-                <div class="image-info">
-                    <div class="image-name" title="${name}">
-                        <i class="fas fa-file-image"></i> ${name}
-                    </div>
-                    <label class="form-label mb-1">Thứ tự:</label>
-                    <input type="number"
-                            class="order-input"
-                            value="${orderValue}"
-                            min="1"
-                            placeholder="Nhập thứ tự"
-                            onchange="updateOrder('${id}', this.value)">
-                </div>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- RIGHT: IMAGE PREVIEW -->
+        <div class="comic-preview">
+
+            <div id="emptyPreview">
+                Select an image to preview
             </div>
-        `;
 
-        $('#previewContainer').append(card);
-    }
+            <img id="previewImage" src="" />
 
-    function removeImage(id) {
-        const removedImage = imageFiles.find(img => img.id === id);
-        const removedOrder = removedImage ? removedImage.order : 0;
+        </div>
 
-        imageFiles = imageFiles.filter(img => img.id !== id);
-
-        // Cập nhật lại thứ tự cho các ảnh có order lớn hơn ảnh bị xóa
-        imageFiles.forEach(img => {
-            if (img.order > removedOrder) {
-                img.order--;
-            }
-        });
-
-        $(`#${id}`).fadeOut(300, function() {
-            $(this).remove();
-
-            // Cập nhật lại các input order còn lại
-            imageFiles.forEach(img => {
-                $(`#${img.id} .order-input`).val(img.order);
-            });
-
-            updateUI();
-        });
-    }
-
-    function updateOrder(id, newValue) {
-        newValue = parseInt(newValue) || 1;
-
-        const image = imageFiles.find(img => img.id === id);
-        if (!image) return;
-
-        const oldOrder = image.order;
-
-        // Giới hạn giá trị trong khoảng hợp lệ
-        if (newValue < 1) newValue = 1;
-        if (newValue > imageFiles.length) newValue = imageFiles.length;
-
-        // Nếu không thay đổi thì không làm gì
-        if (oldOrder === newValue) return;
-
-        // Cập nhật thứ tự cho các ảnh khác
-        if (newValue < oldOrder) {
-            // Đẩy xuống: các ảnh từ newValue đến oldOrder-1 tăng lên 1
-            imageFiles.forEach(img => {
-                if (img.id !== id && img.order >= newValue && img.order < oldOrder) {
-                    img.order++;
-                }
-            });
-        } else {
-            // Đẩy lên: các ảnh từ oldOrder+1 đến newValue giảm đi 1
-            imageFiles.forEach(img => {
-                if (img.id !== id && img.order > oldOrder && img.order <= newValue) {
-                    img.order--;
-                }
-            });
-        }
-
-        // Cập nhật ảnh hiện tại
-        image.order = newValue;
-
-        // Cập nhật lại tất cả các input
-        imageFiles.forEach(img => {
-            $(`#${img.id} .order-input`).val(img.order);
-        });
-
-        // Hiệu ứng nhấp nháy để người dùng thấy thay đổi
-        imageFiles.forEach(img => {
-            if (img.id !== id) {
-                $(`#${img.id}`).addClass('bg-light');
-                setTimeout(() => {
-                    $(`#${img.id}`).removeClass('bg-light');
-                }, 500);
-            }
-        });
-    }
-
-    function updateUI() {
-        $('#countNumber').text(imageFiles.length);
-
-        if (imageFiles.length > 0) {
-            $('#imageCount').fadeIn();
-            $('#actionButtons').fadeIn();
-        } else {
-            $('#imageCount').fadeOut();
-            $('#actionButtons').fadeOut();
-        }
-    }
-
-    function saveImages() {
-        if (imageFiles.length === 0) {
-            alert('Chưa có ảnh nào để lưu!');
-            return;
-        }
-
-        // Sắp xếp theo thứ tự
-        const sortedImages = [...imageFiles].sort((a, b) => a.order - b.order);
-
-        // Tạo dữ liệu để lưu
-        const imageData = sortedImages.map(img => ({
-            name: img.file.name,
-            size: img.file.size,
-            type: img.file.type,
-            order: img.order
-        }));
-
-        console.log('Dữ liệu ảnh:', imageData);
-        console.log('Các file ảnh:', sortedImages.map(img => img.file));
-
-        alert(`Đã chuẩn bị lưu ${imageFiles.length} ảnh!\n\nKiểm tra Console để xem chi tiết dữ liệu.`);
-
-        // TODO: Ở đây bạn có thể gửi dữ liệu lên server
-        // Ví dụ với FormData:
-        /*
-        const formData = new FormData();
-        sortedImages.forEach((img, index) => {
-            formData.append('images[]', img.file);
-            formData.append('orders[]', img.order);
-        });
-
-        $.ajax({
-            url: '/your-upload-endpoint',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(response) {
-                alert('Upload thành công!');
-            },
-            error: function(error) {
-                alert('Upload thất bại!');
-            }
-        });
-        */
-    }
-
-    function clearAll() {
-        if (confirm('Bạn có chắc muốn xóa tất cả ảnh?')) {
-            imageFiles = [];
-            $('#previewContainer').empty();
-            $('#fileInput').val('');
-            updateUI();
-        }
-    }
-</script>
+    </div>
+}
+<div id="comicConfig"
+     data-image-url="@Url.Action("GetComicImage", "Comic")"
+     data-episode-id="@ViewBag.idEpisode">
+</div>
+@section Scripts {
+    <script src="~/js/comicImg.js?v=@DateTime.UtcNow.ToString()"></script>
+}

@@ -86,7 +86,7 @@ namespace MFTech.Model.Entity
 
                 entity.Property(e => e.EpisodeId);
                 entity.Property(e => e.Name).HasMaxLength(1000);
-                entity.Property(e => e.Episode_Order);
+                entity.Property(e => e.EpisodeOrder);
                 entity.Property(e => e.ChapterId);
                 entity.Property(e => e.ChapterOrder);
             });

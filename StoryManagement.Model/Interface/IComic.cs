@@ -17,6 +17,9 @@ namespace StoryManagement.Model.Interface
         List<Comic_Episode> GetComicEpisodes(int idComic, ref int Total);
         int CreateOrUpdateComicEpisode(Comic_Episode comic_Episode);
         int DeleteComicEpisode(int id);
-
+        List<Comic_Images> GetComicImg(int idComic, ref string path);
+        int CreateOrUpdateComicImg(Comic_Images comic_Images, string imgList);
+        int DeleteComicImg(string idList);
+        Comic_Images GetComicImgPath(int idEpisode);
     }
 }
