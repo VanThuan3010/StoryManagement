@@ -41,89 +41,137 @@ else
 
     </div>
 
+
     <div class="comic-layout">
 
-        <!-- LEFT: IMAGE TABLE -->
-        <div class="comic-table-area">
+        <!-- LEFT: IMAGE LIST -->
+        <div class="comic-left">
+            <div class="comic-table-area">
 
-            <table class="table table-bordered table-hover mb-0 comic-table">
-
-                <thead>
-                    <tr>
-                        <th style="width:45px;text-align:center">
-                            <input type="checkbox" id="checkAll" />
-                        </th>
-
-                        <th>Ảnh</th>
-
-                        <th style="width:110px">
-                            Thứ tự đọc
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @for (int i = 0; i < table.Count; i++)
-                    {
-                        var item = table[i];
-
-                        <tr class="@(item.IsExist ? "" : "missing-file")">
-
-                            <td class="text-center">
-                                <input type="checkbox"
-                                       class="image-checkbox"
-                                       data-index="@i" />
-                            </td>
-
-                            <td>
-                                @if (item.IsExist)
-                                {
-                                    <a href="javascript:void(0)"
-                                       class="image-link"
-                                       data-file="@item.Name">
-                                        @item.Name
-                                    </a>
-                                }
-                                else
-                                {
-                                    <span class="image-disabled"
-                                          title="Image does not exist on disk">
-                                        @item.Name (Missing)
-                                    </span>
-                                }
-                                <input type="hidden"
-                                       class="image-name"
-                                       value="@item.Name" />
-                            </td>
-
-                            <td>
-                                <input type="number"
-                                       class="form-control form-control-sm order-input"
-                                       value="@(item.EpisodeOrder == 0 ? null : item.EpisodeOrder)" />
-
-                                <input type="hidden"
-                                       class="image-id"
-                                       value="@item.Id" />
-                            </td>
-
+                <table class="table table-bordered table-hover mb-0 comic-table">
+                    <thead>
+                        <tr>
+                            <th style="width:35px;text-align:center">
+                                <input type="checkbox" id="checkAll" />
+                            </th>
+                            <th>Ảnh</th>
+                            <th style="width:85px">Thứ tự</th>
                         </tr>
-                    }
+                    </thead>
 
-                </tbody>
+                    <tbody>
+                        @for (int i = 0; i < table.Count; i++)
+                        {
+                            var item = table[i];
 
-            </table>
+
+                            <tr class="@(item.IsExist ? "" : "missing-file")"
+                                data-chapter-id="@(item.ChapterId)"
+                                data-chapter-order="@(item.ChapterOrder)">
+
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           class="image-checkbox"
+                                           data-index="@i" />
+                                </td>
+
+                                <td>
+                                    @if (item.IsExist)
+                                    {
+                                        <a href="javascript:void(0)"
+                                           class="image-link"
+                                           data-file="@item.Name">
+                                            @item.Name
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="image-disabled">
+                                            @item.Name (Missing)
+                                        </span>
+                                    }
+
+                                    <input type="hidden"
+                                           class="image-name"
+                                           value="@item.Name" />
+                                </td>
+                                <td>
+                                    <!-- Episode Order -->
+                                    <input type="number"
+                                           class="form-control form-control-sm order-input"
+                                           value="@(item.EpisodeOrder == 0 ? null : item.EpisodeOrder)" />
+
+                                    <input type="hidden"
+                                           class="image-id"
+                                           value="@item.Id" />
+
+                                    <!-- Chapter Order: luôn hiển thị -->
+                                    <input type="number"
+                                           class="form-control form-control-sm chapter-order-input mt-1"
+                                           value="" disabled />
+                                </td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- MIDDLE: SEARCH -->
+        <div class="comic-middle">
+
+            <div class="comic-panel-title">
+                Search / Content
+            </div>
+
+            <div class="comic-search">
+
+                <div class="comic-search-input">
+                    <input type="text"
+                           id="txtComicSearch"
+                           class="form-control"
+                           placeholder="Enter comic name..."
+                           autocomplete="off" />
+
+                    <div id="comicSearchSuggestions"
+                         class="comic-suggestions">
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="btnLoadComic">
+                    <i class="fa fa-refresh"></i> Load
+                </button>
+
+            </div>
+
+            <div class="comic-content-area" id="comicContent">
+                <div class="text-muted text-center py-5">
+                    Search and select a comic, then click Load.
+                </div>
+            </div>
 
         </div>
 
         <!-- RIGHT: IMAGE PREVIEW -->
-        <div class="comic-preview">
+        <div class="comic-right">
 
-            <div id="emptyPreview">
-                Select an image to preview
+            <div class="comic-panel-title">
+                Image Preview
             </div>
 
-            <img id="previewImage" src="" />
+            <div class="comic-preview">
+
+                <div id="emptyPreview">
+                    Select an image to preview
+                </div>
+
+                <img id="previewImage" src="" />
+
+            </div>
 
         </div>
 
@@ -133,6 +181,8 @@ else
      data-image-url="@Url.Action("GetComicImage", "Comic")"
      data-episode-id="@ViewBag.idEpisode">
 </div>
+<input type="hidden" id="saveStoryId" value="@ViewBag.storyId" />
+<input type="hidden" id="saveChapterId" value="0" />
 @section Scripts {
     <script src="~/js/comicImg.js?v=@DateTime.UtcNow.ToString()"></script>
 }

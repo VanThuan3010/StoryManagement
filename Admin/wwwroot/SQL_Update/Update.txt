@@ -46,16 +46,19 @@ end
 ******************************************
 create PROCEDURE [dbo].[Get_ComicImg_ByEpisode]
     @idEp int,
+	@storyId int output,
 	@path nvarchar(1000) output
 as
 begin
 	SET NOCOUNT ON;
-	
-	declare @pathComic nvarchar(800) = (select Path from Comic where Id = (select top 1 IdComic from Comic_Episode where Id = @idEp))
+	declare @comicId int = (select IdComic from Comic_Episode where Id = @idEp)
+	declare @pathComic nvarchar(800) = (select Path from Comic where Id = @comicId)
 	declare @folder nvarchar(100) = (select top 1 FolderName from Comic_Episode where Id = @idEp)
 	set @path = @pathComic + '\' + @folder
 
-	select Id, Name, EpisodeOrder
+	set @storyId = (select IdStory from Comic where Id = @comicId)
+
+	select Id, Name, EpisodeOrder, ChapterId, ChapterOrder
 	from Comic_Images 
 	where EpisodeId = @idEp
 	order by EpisodeOrder
@@ -63,8 +66,8 @@ end
 ******************************************
 CREATE NONCLUSTERED INDEX IX_ComicImg_Episode
 ON Comic_Images (EpisodeId);
-CREATE NONCLUSTERED INDEX IX_ComicImg_Episode
-ON Comic_Images (EpisodeId);
+CREATE NONCLUSTERED INDEX IX_ComicImg_Chapter
+ON Comic_Images (ChapterId);
 ******************************************
 create PROCEDURE [dbo].[Get_ComicImg_ByChapter]
 	@idChapter bigint
@@ -106,46 +109,28 @@ begin
 		Id int,
 		Name NVARCHAR(1000),
 		EpisodeOrder smallint,
-		ChapterId bigint,
 		ChapterOrder smallint
 	);
-	if @idEpisode > 0
-	begin
-		INSERT INTO @Data (Id, Name, EpisodeOrder)
-		SELECT 
-			JSON_VALUE(Value, '$.Id'),
-			JSON_VALUE(Value, '$.Name'),
-			JSON_VALUE(Value, '$.EpisodeOrder')
-		FROM OPENJSON(@imgList);
+	INSERT INTO @Data (Id, Name, EpisodeOrder, ChapterOrder)
+	SELECT 
+		JSON_VALUE(Value, '$.Id'),
+		JSON_VALUE(Value, '$.Name'),
+		JSON_VALUE(Value, '$.EpisodeOrder'),
+		JSON_VALUE(Value, '$.ChapterOrder')
+	FROM OPENJSON(@imgList);
 
-		delete Comic_Images where EpisodeId = @idEpisode and Id not in (select Id from @Data)
+	update Comic_Images
+	set EpisodeOrder = d.EpisodeOrder, ChapterId = case when d.ChapterOrder is not null and d.ChapterOrder <> '' then @idChapter else null end,
+		ChapterOrder = case when d.ChapterOrder is not null and d.ChapterOrder <> '' then d.ChapterOrder else null end
+	from Comic_Images c
+	join @Data d on c.Id = d.Id
+	where d.Id > 0
 
-		update Comic_Images
-		set EpisodeOrder = d.EpisodeOrder
-		from Comic_Images c
-		join @Data d on c.Id = d.Id
-		where d.Id > 0
-
-		insert into Comic_Images (EpisodeId, Name, EpisodeOrder)
-		select @idEpisode, d.Name, d.EpisodeOrder
-		from @Data d
-		where d.Id = 0
-	end
-
-	if @idChapter > 0
-	begin
-		INSERT INTO @Data (Id, ChapterOrder)
-		SELECT 
-			JSON_VALUE(Value, '$.Id'),
-			JSON_VALUE(Value, '$.ChapterOrder')
-		FROM OPENJSON(@imgList);
-
-		update Comic_Images
-		set ChapterId = @idChapter, ChapterOrder = d.ChapterOrder
-		from Comic_Images c
-		join @Data d on c.Id = d.Id
-		where d.Id > 0
-	end
+	insert into Comic_Images (EpisodeId, Name, EpisodeOrder, ChapterId, ChapterOrder)
+	select @idEpisode, d.Name, d.EpisodeOrder, case when ChapterOrder is not null and d.ChapterOrder <> '' then @idChapter else null end, case when ChapterOrder is not null then ChapterOrder else null end
+	from @Data d
+	where d.Id = 0
+	
 end
 ****************************************
 PROCEDURE [dbo].[Delete_ComicImg]

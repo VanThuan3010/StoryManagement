@@ -548,7 +548,8 @@
                         formatter: function (value, row, index) {
                             var action = "<div style='width: 200px;'>";
                             action += '<a href="/Chapter/CreateOrUpdate?idStory=' + row.storyId + '&idChapter=' + row.chapterId + '" class="btn btn-primary btn-sm btnEdit"><i class="fas fa-pen"></i></a>';
-                            action += '<a href="/Chapter/VersionPatch?idChapter=' + row.chapterId + '" class="btn btn-primary btn-sm ms-1"><i class="fas fa-code-branch"></i></a>';
+                            action += '<a href="/Chapter/VersionPatch?idChapter=' + row.chapterId + '" class="btn btn-secondary btn-sm ms-1"><i class="fas fa-code-branch"></i></a>';
+                            action += '<a href="/Chapter/AssignComic?idChapter=' + row.chapterId + '" class="btn btn-primary btn-sm ms-1"><i class="fas fa-code-branch"></i></a>';
                             action += '<a href="javascript:void(0)" class="btn btn-danger btn-sm btnDelete ms-1"><i class="fas fa-times"></i></a>';
                             action += '</div>';
                             return action;

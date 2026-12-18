@@ -143,10 +143,11 @@ namespace Admin.Controllers
         public IActionResult Images(int idEpisode)
         {
             string path = "";
-
+            int storyId = 0;
             // 1. Lấy dữ liệu DB và đường dẫn từ SP
-            var dbImages = _ibase.comicRespository.GetComicImg(idEpisode, ref path);
+            var dbImages = _ibase.comicRespository.GetComicImg(idEpisode, ref path, ref storyId);
             ViewBag.path = path;
+            ViewBag.storyId = storyId;
             ViewBag.idEpisode = idEpisode;
 
             // 2. Kiểm tra thư mục
@@ -200,12 +201,11 @@ namespace Admin.Controllers
                         Name = name,
                         EpisodeOrder = db?.EpisodeOrder ?? 0,
                         IsExist = diskImages.Contains(
-                            name, StringComparer.OrdinalIgnoreCase)
+                            name, StringComparer.OrdinalIgnoreCase),
+                        ChapterId = db?.ChapterId ?? 0,
+                        ChapterOrder = db?.ChapterOrder ?? 0
                     };
-                })
-.OrderBy(x => x.IsExist ? 0 : 1)
-.ThenBy(x => x.Name)
-.ToList();
+                }).ToList();
 
                 ViewBag.table = table;
             }

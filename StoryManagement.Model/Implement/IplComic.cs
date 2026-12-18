@@ -181,7 +181,7 @@ namespace StoryManagement.Model.Implement
             }
 
         }
-        public List<Comic_Images> GetComicImg(int idComic, ref string path)
+        public List<Comic_Images> GetComicImg(int idComic, ref string path, ref int storyId)
         {
             List<Comic_Images> List = new List<Comic_Images>();
             var unitOfWork = new UnitOfWorkFactory(_cnnString);
@@ -193,8 +193,10 @@ namespace StoryManagement.Model.Implement
 
                     p.Add("@idEp", idComic);
                     p.Add("@path", path, DbType.String, ParameterDirection.Output);
+                    p.Add("@storyId", storyId, DbType.Int32, ParameterDirection.Output);
                     List = u.GetIEnumerable<Comic_Images>("Get_ComicImg_ByEpisode", p).ToList();
                     path = p.Get<string>("@path");
+                    storyId = p.Get<int>("@storyId");
                 }
             }
             catch (Exception ex)

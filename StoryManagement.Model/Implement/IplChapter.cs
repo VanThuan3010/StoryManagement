@@ -195,5 +195,25 @@ namespace StoryManagement.Model.Implement
             }
 
         }
+        public List<Comic_Images> GetChapterComic(int idChapter)
+        {
+            List<Comic_Images> List = new List<Comic_Images>();
+            var unitOfWork = new UnitOfWorkFactory(_cnnString);
+            try
+            {
+                using (var u = unitOfWork.Create(false))
+                {
+                    var p = new DynamicParameters();
+
+                    p.Add("@idChapter", idChapter);
+                    List = u.GetIEnumerable<Comic_Images>("Get_ComicImg_ByChapter", p).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                return List;
+            }
+            return List;
+        }
     }
 }
