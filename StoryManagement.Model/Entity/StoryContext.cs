@@ -16,12 +16,15 @@ namespace MFTech.Model.Entity
             : base(options)
         {
         }
+        public virtual DbSet<Actors> Actors { get; set; } = null!;
         public virtual DbSet<Authors> Authors { get; set; } = null!;
         public virtual DbSet<ChapterPatch> ChapterPatches { get; set; } = null!;
         public virtual DbSet<Chapters> Chapters { get; set; } = null!;
         public virtual DbSet<Comic> Comics { get; set; } = null!;
         public virtual DbSet<Comic_Episode> Comic_Episodes { get; set; } = null!;
         public virtual DbSet<Comic_Images> Comic_Images { get; set; } = null!;
+        public virtual DbSet<FilmAI> FilmAIs { get; set; } = null!;
+        public virtual DbSet<Movies> Movies { get; set; } = null!;
         public virtual DbSet<My_Compose> My_Composes { get; set; } = null!;
         public virtual DbSet<Part_Chapter> Part_Chapters { get; set; } = null!;
         public virtual DbSet<Reviews> Reviews { get; set; } = null!;
@@ -35,6 +38,17 @@ namespace MFTech.Model.Entity
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Actors>(entity =>
+            {
+                entity.ToTable("Actors");
+
+                entity.Property(e => e.Name);
+                entity.Property(e => e.OtherNames);
+                entity.Property(e => e.Avatar);
+                entity.Property(e => e.Gender);
+                entity.Property(e => e.Description);
+                entity.Property(e => e.Note);
+            });
             modelBuilder.Entity<Authors>(entity =>
             {
                 entity.ToTable("Authors");
@@ -89,6 +103,29 @@ namespace MFTech.Model.Entity
                 entity.Property(e => e.EpisodeOrder);
                 entity.Property(e => e.ChapterId);
                 entity.Property(e => e.ChapterOrder);
+            });
+            modelBuilder.Entity<FilmAI>(entity =>
+            {
+                entity.ToTable("FilmAI");
+
+                entity.Property(e => e.IdStory);
+                entity.Property(e => e.Name);
+                entity.Property(e => e.Avatar);
+                entity.Property(e => e.TransName);
+                entity.Property(e => e.Manufacturer);
+                entity.Property(e => e.Description);
+                entity.Property(e => e.Path);
+                entity.Property(e => e.Episodes);
+            });
+            modelBuilder.Entity<Movies>(entity =>
+            {
+                entity.ToTable("Movies");
+
+                entity.Property(e => e.Code);
+                entity.Property(e => e.Type);
+                entity.Property(e => e.Avatar);
+                entity.Property(e => e.Description);
+                entity.Property(e => e.Scene);
             });
             modelBuilder.Entity<My_Compose>(entity =>
             {

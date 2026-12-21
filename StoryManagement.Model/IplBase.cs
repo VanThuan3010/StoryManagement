@@ -19,6 +19,7 @@ namespace StoryManagement.Model
         private IChapterPatch _chapterPatchRespository;
         private IChapters _chapterRespository;
         private IComic _comicRespository;
+        private IFilm _filmRespository;
         private IMy_Compose _myComposeRespository;
         private IPart_Chapter _partRespository ;
         private IReviews _reviewRespository;
@@ -64,6 +65,13 @@ namespace StoryManagement.Model
             get
             {
                 return _comicRespository ?? (_comicRespository = new IplComic(_dbContext, _Configuration));
+            }
+        }
+        public IFilm filmRespository
+        {
+            get
+            {
+                return _filmRespository ?? (_filmRespository = new IplFilm(_dbContext, _Configuration));
             }
         }
         public IMy_Compose my_ComposeRepository
