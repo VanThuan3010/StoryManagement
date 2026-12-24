@@ -183,7 +183,10 @@ namespace Admin.Controllers
                         message = "Có lỗi xảy ra"
                     });
                 }
-                
+                string? oldAvatar = null;
+                var movies = _ibase.filmRespository.GetMovieDetail(id);
+                oldAvatar ??= movies.Avatar;
+                TryDeleteOldMovieAvatar(oldAvatar);
                 _ibase.filmRespository.DeleteMovie(id);
                 return new JsonResult(new
                 {
