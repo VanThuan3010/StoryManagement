@@ -390,3 +390,20 @@ begin
 	where ChapterId = @id
 end
 *******************************************
+CREATE TABLE [dbo].[Movies](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](15) NULL,
+	[Title] [nvarchar](250) NULL,
+	[Avatar] [nvarchar](255) NULL,
+	[Duration] [nvarchar](10) NULL,
+	[ReleaseDate] [date] NULL,
+	[Studio] [nvarchar](50) NULL,
+	[Genres] [nvarchar](1000) NULL,
+	[Scene] [nvarchar](4000) NULL,
+ CONSTRAINT [PK_Movies] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+*******************************************
