@@ -261,3 +261,132 @@ begin
 	FETCH NEXT 50 ROWS ONLY;
 end
 *******************************************
+create PROCEDURE [dbo].[Get_Movies]
+	@search nvarchar(500),
+	@page smallint,
+	@pageSize smallint,
+	@type nvarchar(10),
+	@totalRow int output
+as
+begin
+	SET NOCOUNT ON;
+
+	declare @pageIndex int = (@page - 1) * @pageSize
+
+	-- Tính tổng số row distinct
+	SELECT @totalRow = COUNT(DISTINCT m.Id)
+	FROM Movies m
+	WHERE (@search IS NULL or @search = ''
+		  OR (@type = 'All' and (m.Code like '%' + @search  + '%' or m.Title like '%' + @search  + '%' ))
+		  OR (@type = 'Code' and m.Code like '%' + @search  + '%')
+		  OR (@type = 'Title' and m.Title like '%' + @search  + '%' ))
+
+	-- Lấy dữ liệu phân trang
+	SELECT m.Id, m.Code, m.Title, m.Avatar, m.Duration
+	FROM Movies m
+	WHERE (@search IS NULL or @search = ''
+		  OR (@type = 'All' and (m.Code like '%' + @search  + '%' or m.Title like '%' + @search  + '%' ))
+		  OR (@type = 'Code' and m.Code like '%' + @search  + '%')
+		  OR (@type = 'Title' and m.Title like '%' + @search  + '%' ))
+	ORDER BY ReleaseDate desc
+	OFFSET @pageIndex ROWS
+	FETCH NEXT @pageSize ROWS ONLY;
+end
+*******************************************
+CREATE PROCEDURE [dbo].[CreateOrUpdate_Movie]
+    @Id       int,
+    @code     nvarchar(15),
+    @title    nvarchar(250),
+    @avt      nvarchar(255),
+    @duration nvarchar(15),
+    @releaseD nvarchar(20),
+    @studio   nvarchar(50),
+    @genres   nvarchar(1000),
+    @scenes   nvarchar(4000),
+    @updateAvt bit = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @releaseDate date = TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(@releaseD)), ''), 23);
+    DECLARE @codeClean   nvarchar(15)   = NULLIF(LTRIM(RTRIM(@code)), '');
+    DECLARE @titleClean  nvarchar(250)  = NULLIF(LTRIM(RTRIM(@title)), '');
+    DECLARE @avtClean    nvarchar(255)  = NULLIF(LTRIM(RTRIM(@avt)), '');
+    DECLARE @durClean    nvarchar(15)   = NULLIF(LTRIM(RTRIM(@duration)), '');
+    DECLARE @studioClean nvarchar(50)   = NULLIF(LTRIM(RTRIM(@studio)), '');
+    DECLARE @genresClean nvarchar(1000) = NULLIF(LTRIM(RTRIM(@genres)), '');
+    DECLARE @sceneClean  nvarchar(4000) = COALESCE(NULLIF(LTRIM(RTRIM(@scenes)), ''), N'[]');
+
+    IF @Id IS NULL OR @Id <= 0
+    BEGIN
+        INSERT INTO dbo.Movies
+        (
+            Code,
+            Title,
+            Avatar,
+            Duration,
+            ReleaseDate,
+            Studio,
+            Genres,
+            Scene
+        )
+        VALUES
+        (
+            @codeClean,
+            @titleClean,
+            @avtClean,
+            @durClean,
+            @releaseDate,
+            @studioClean,
+            @genresClean,
+            @sceneClean
+        );
+
+        SELECT CAST(SCOPE_IDENTITY() AS int) AS Id;
+    END
+    ELSE
+    BEGIN
+        UPDATE dbo.Movies
+        SET
+            Code        = @codeClean,
+            Title       = @titleClean,
+            Avatar      = case when @updateAvt = 1 then @avtClean else Avatar end,
+            Duration    = @durClean,
+            ReleaseDate = @releaseDate,
+            Studio      = @studioClean,
+            Genres      = @genresClean,
+            Scene       = @sceneClean
+        WHERE Id = @Id;
+
+        SELECT @Id AS Id;
+    END
+END
+GO
+***********************************
+create PROCEDURE [dbo].[Get_MovieDetail]
+	@id int
+as
+begin
+	select top 1 *
+	from Movies
+	where Id = @id
+end
+*******************************************
+create PROCEDURE [dbo].[Delete_Movie]
+	@id int
+as
+begin
+	delete Movies where Id = @id
+	delete Movie_Actor where IdMovie = @id
+end
+*******************************************
+ALTER PROCEDURE [dbo].[Delete_Chapter]
+	@id bigint
+as
+begin
+	delete Chapters where Id = @id
+	update Comic_Images 
+	set ChapterId = null, ChapterOrder = null
+	where ChapterId = @id
+end
+*******************************************

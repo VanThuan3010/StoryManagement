@@ -1,0 +1,180 @@
+﻿@section Styles {
+    <link href="~/css/movies.css" rel="stylesheet" />
+}
+
+<div class="toolbar">
+    <button type="button" class="btn btn-view" id="toggleView"
+            title="Đổi kiểu hiển thị" aria-label="Đổi kiểu hiển thị">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 6h2M9 6h12M3 12h2M9 12h12M3 18h2M9 18h12" />
+        </svg>
+        /
+        <svg viewBox="0 0 24 24">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+        </svg>
+    </button>
+
+    <select class="field" id="searchType" aria-label="Tìm theo">
+        <option value="All">Tất cả</option>
+        <option value="Code">Code</option>
+        <option value="Title">Tiêu đề</option>
+    </select>
+
+    <input type="text" class="field" id="keyword"
+           placeholder="Nhập mã hoặc tên phim..."
+           aria-label="Từ khóa">
+
+    <button type="button" class="btn btn-search" id="btnSearch">
+        <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6" />
+            <path d="M15 15l6 6" />
+        </svg>
+        Tìm
+    </button>
+
+    <button type="button" class="btn btn-search" id="btnAdd">
+        + Thêm
+    </button>
+</div>
+
+<main id="films" class="gallery"></main>
+
+<nav class="pager" aria-label="Phân trang">
+    <div class="pages" id="pages"></div>
+    <div class="summary" id="summary"></div>
+</nav>
+
+<!-- Modal thêm / sửa phim -->
+<dialog id="filmModal" aria-labelledby="modalTitle">
+    <form id="filmForm">
+
+        <div class="modal-head">
+            <h2 id="modalTitle"></h2>
+            <button type="button" class="close js-close"
+                    aria-label="Đóng">
+                ×
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <label>
+                Mã phim
+                <input class="field" name="code"
+                       type="text" maxlength="15">
+            </label>
+
+            <label class="full">
+                Tên phim *
+                <input class="field" name="title"
+                       type="text" maxlength="250" required>
+            </label>
+
+            <label>
+                Thể loại
+                <input class="field" name="genres"
+                       type="text" maxlength="1000">
+            </label>
+
+            <label>
+                Hãng phim
+                <input class="field" name="studio"
+                       type="text" maxlength="50">
+            </label>
+
+            <label>
+                Ngày phát hành
+                <input class="field" name="releaseDate"
+                       type="date">
+            </label>
+
+            <label>
+                Thời lượng
+                <input class="field" name="duration"
+                       type="text" maxlength="10"
+                       placeholder="2h13m"
+                       pattern="[0-9]+h([0-5]?[0-9]m)?|[0-9]+m"
+                       title="Ví dụ: 2h13m hoặc 45m">
+            </label>
+
+            <!-- Avatar -->
+            <div class="full upload">
+
+                <div class="preview">
+                    <span id="previewEmpty">Chưa có ảnh</span>
+                    <img id="previewImg"
+                         alt="Xem trước ảnh bìa"
+                         hidden>
+                </div>
+
+                <div>
+                    <label>
+                        Ảnh bìa
+                        <input type="file"
+                               id="imageFile"
+                               accept="image/*">
+                    </label>
+
+                    <button type="button"
+                            class="btn btn-view"
+                            id="removeImage"
+                            hidden>
+                        Xóa ảnh
+                    </button>
+
+                    <input type="hidden"
+                           name="avatar"
+                           id="avatar">
+
+                    <input type="hidden"
+                           id="changeAvt"
+                           value="0">
+                </div>
+            </div>
+
+            <div class="full">
+                <div class="scene-head">
+                    <label>Scenes</label>
+                    <small id="sceneJsonCount" aria-live="polite">0 / 4000 ký tự</small>
+                </div>
+
+                <table class="scene-table">
+                    <thead>
+                        <tr>
+                            <th class="time">Time (HH:mm:ss - HH:mm:ss)</th>
+                            <th>Description</th>
+                            <th class="del"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="sceneRows"></tbody>
+                </table>
+
+                <div class="scene-actions">
+                    <button type="button" id="addScene">
+                        + Thêm scene
+                    </button>
+                    <small>
+                        Scenes được lưu trong cột Scene dưới dạng JSON.
+                    </small>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-foot">
+            <button type="button"
+                    class="btn btn-view js-close"
+                    style="margin:0">
+                Hủy
+            </button>
+
+            <button type="submit" class="btn btn-search">
+                Lưu
+            </button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/movies.js" asp-append-version="true"></script>
+}

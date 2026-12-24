@@ -122,9 +122,12 @@ namespace MFTech.Model.Entity
                 entity.ToTable("Movies");
 
                 entity.Property(e => e.Code);
-                entity.Property(e => e.Type);
+                entity.Property(e => e.Title);
                 entity.Property(e => e.Avatar);
-                entity.Property(e => e.Description);
+                entity.Property(e => e.Duration);
+                entity.Property(e => e.ReleaseDate);
+                entity.Property(e => e.Studio);
+                entity.Property(e => e.Genres);
                 entity.Property(e => e.Scene);
             });
             modelBuilder.Entity<My_Compose>(entity =>
